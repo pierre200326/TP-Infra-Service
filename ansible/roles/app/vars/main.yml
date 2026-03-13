@@ -3,4 +3,4 @@ app_port: 8080
 db_host: "192.168.100.133"
 db_name: cytech
 db_user: cytech_usr
-db_password: test
+db_password: 

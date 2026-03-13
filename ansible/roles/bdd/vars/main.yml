@@ -1,8 +1,8 @@
 prenom: pierre
-password: pierre
+password: 
 db_name: cytech
 db_user: cytech_usr
-db_password: test
+db_password: 
 db_expires: "Jan 31 2027"
 db_table: users
 app_ip: "192.168.100.132/32"
