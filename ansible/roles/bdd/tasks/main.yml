@@ -1,0 +1,99 @@
+- name: Créer groupe cytech_grp
+  ansible.builtin.group:
+    name: "{{db_user}}"
+
+- name: Créer un user
+  ansible.builtin.user:
+    name: "{{prenom}}"
+    password: "{{password}}"
+    group: "{{db_user}}"
+
+- name: Installer PostgreSQL et psycopg2
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - python3-psycopg2
+    state: present
+    update_cache: yes
+
+- name: Démarrer PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Installer acl
+  ansible.builtin.apt:
+    name: acl
+    state: present
+  become: yes
+
+- name: Créer une db
+  community.postgresql.postgresql_db:
+    name: "{{db_name}}"
+  become: yes
+  become_user: postgres
+
+- name: Créer un user PostgreSQL
+  community.postgresql.postgresql_user:
+    login_db: "{{db_name}}"
+    name: "{{db_user}}"
+    password: "{{db_password}}"
+    expires: "{{db_expires}}"
+  become: yes
+  become_user: postgres
+
+- name: Autoriser la connexions pour la machine APP
+  community.postgresql.postgresql_pg_hba:
+    dest: /etc/postgresql/14/main/pg_hba.conf
+    contype: host
+    databases: all
+    users: all
+    source: "{{app_ip}}"
+  become: yes
+  become_user: postgres
+
+- name: Autoriser la connexions pour le localhost
+  community.postgresql.postgresql_pg_hba:
+    dest: /etc/postgresql/14/main/pg_hba.conf
+    contype: host
+    databases: all
+    users: all
+    source: "{{app_ip}}"
+  become: yes
+  become_user: postgres
+
+- name: Configurer PostgreSQL pour écouter sur le réseau
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/14/main/postgresql.conf
+    regexp: "^#listen_addresses"
+    line: "listen_addresses = '*'"
+  become: yes
+
+- name: restart postgresql
+  ansible.builtin.service:
+    name: postgresql
+    state: restarted
+  become: yes
+
+- name: Copier le script SQL
+  ansible.builtin.copy:
+    src: files/init.sql
+    dest: /tmp/init.sql
+
+- name: Exécuter le script SQL
+  community.postgresql.postgresql_script:
+    login_db: cytech
+    path: /tmp/init.sql
+  become: yes
+  become_user: postgres
+
+- name: Donner les droits sur la table
+  community.postgresql.postgresql_privs:
+    login_db: "{{ db_name }}"
+    privs: ALL
+    type: table
+    objs: "{{ db_table }}"
+    roles: "{{ db_user }}"
+  become: yes
+  become_user: postgres

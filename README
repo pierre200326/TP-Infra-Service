@@ -1,0 +1,26 @@
+# Infrastructure Terraform + Ansible
+ 
+## Prérequis
+ 
+- Terraform installé
+- Ansible installé
+- Une clé SSH générée
+
+## Déploiement des VMs avec Terraform
+
+```bash
+cd terraform/
+terraform init
+terraform apply
+```
+
+## Déploiement de l'API avec Ansible
+
+Les commandes suivantes ne doivent être faîtes que lorsque les VMs sont complètement démarré. Cela peut prendre un peu de temps
+
+```bash
+cd ansible/
+ 
+# Lancer tous les rôles
+ansible-playbook -i inventory.ini playbook.yml
+```
